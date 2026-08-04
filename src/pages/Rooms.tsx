@@ -510,7 +510,35 @@ const Rooms = () => {
               <Link to="/contact">Check Availability</Link>
             </Button>
             
+            {/* Same-day / next-day arrival notice */}
+            <div className="max-w-4xl mx-auto mb-6 bg-accent/15 border border-accent/30 rounded-xl p-6 text-left">
+              <div className="flex items-start gap-4">
+                <div className="w-10 h-10 rounded-full bg-accent/25 flex items-center justify-center flex-shrink-0">
+                  <Phone size={18} strokeWidth={1.5} className="text-foreground" />
+                </div>
+                <div>
+                  <h4 className="font-heading text-lg text-foreground mb-2">
+                    Booking for today or tomorrow?
+                  </h4>
+                  <p className="font-body text-muted-foreground text-sm leading-relaxed">
+                    Please contact us on{" "}
+                    <a
+                      href="tel:+27845063119"
+                      className="text-primary hover:text-accent transition-colors font-medium whitespace-nowrap"
+                    >
+                      +27 84 506 3119
+                    </a>{" "}
+                    after completing your booking so that we can prepare for your arrival.
+                  </p>
+                  <p className="font-body text-muted-foreground text-sm mt-2">
+                    Office hours: Monday to Friday, 08:00–17:00.
+                  </p>
+                </div>
+              </div>
+            </div>
+
             {/* ResNova Booking Widget Placeholder */}
+
             <div className="max-w-4xl mx-auto bg-background rounded-xl p-8 shadow-card">
               <h3 className="font-heading text-xl text-foreground mb-4">Online Booking</h3>
               <div className="min-h-[300px] flex items-center justify-center">
