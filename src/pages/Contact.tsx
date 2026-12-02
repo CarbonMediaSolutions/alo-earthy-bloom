@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -8,6 +10,16 @@ import { Mail, Phone, MapPin, Clock, Facebook, Instagram } from "lucide-react";
 import roomDetail1 from "@/assets/room-detail-1.png";
 
 const Contact = () => {
+  const [searchParams] = useSearchParams();
+  const isGroomsRoomEnquiry = searchParams.get("enquiry") === "grooms-room";
+  const formSectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isGroomsRoomEnquiry && formSectionRef.current) {
+      formSectionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [isGroomsRoomEnquiry]);
+
   return (
     <main className="min-h-screen">
       <Helmet>
@@ -98,11 +110,16 @@ const Contact = () => {
             </div>
 
             {/* Contact Form */}
-            <div>
+            <div ref={formSectionRef} className="scroll-mt-28">
               <h2 className="font-heading text-3xl text-foreground mb-8">
-                Let's get in touch
+                {isGroomsRoomEnquiry ? "Groom's Room enquiry" : "Let's get in touch"}
               </h2>
-              <ContactForm />
+              {isGroomsRoomEnquiry && (
+                <p className="bg-secondary/60 rounded-lg p-4 mb-6 font-body font-medium text-base md:text-lg text-foreground leading-relaxed">
+                  Please contact our reservations team directly to book the Groom's Room. The Groom's Room is not included in Goedgeleven wedding packages and must be booked separately through Aló Accommodation.
+                </p>
+              )}
+              <ContactForm enquiry={isGroomsRoomEnquiry ? "grooms-room" : undefined} />
             </div>
           </div>
         </div>

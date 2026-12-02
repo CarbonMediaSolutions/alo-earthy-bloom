@@ -76,6 +76,18 @@ export function Footer() {
             </a>
           </div>
 
+          {/* Fraud Warning */}
+          <p className="font-body text-xs text-muted-foreground text-center max-w-xl mb-6 leading-relaxed">
+            Beware of payment fraud: Aló will never notify a change of banking details by email alone. Please verify any change by calling us on{" "}
+            <a
+              href="tel:+27845063119"
+              className="text-primary hover:text-accent transition-colors underline underline-offset-2 whitespace-nowrap"
+            >
+              +27 84 506 3119
+            </a>{" "}
+            before paying.
+          </p>
+
           {/* Established - Dove Blue accent */}
           <p className="font-body text-sm text-dove tracking-widest mb-6">
             Est. 2022

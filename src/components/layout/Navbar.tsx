@@ -75,7 +75,7 @@ export function Navbar() {
             size="sm"
             asChild
           >
-            <Link to="/rooms">Check Availability</Link>
+            <Link to="/rooms#online-booking">Check Availability</Link>
           </Button>
         </div>
 
@@ -115,7 +115,7 @@ export function Navbar() {
             </Link>
           ))}
           <Button className="mt-4" asChild>
-            <Link to="/rooms">Check Availability</Link>
+            <Link to="/rooms#online-booking">Check Availability</Link>
           </Button>
         </nav>
       </div>

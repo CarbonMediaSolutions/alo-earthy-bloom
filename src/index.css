@@ -290,6 +290,13 @@ button.button.primary-button span::after {
   font-size: 16px !important;
 }
 
+@media (max-width: 767px) {
+  rr-resnova {
+    display: block;
+    overflow: visible !important;
+  }
+}
+
 @layer utilities {
   .animate-fade-up {
     animation: fadeUp 0.8s ease-out forwards;

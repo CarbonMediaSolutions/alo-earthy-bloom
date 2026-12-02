@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
-import { Wifi, Car, Users, Bed, Coffee, Bath, Refrigerator, ChevronLeft, ChevronRight, ArrowUp, Mail, Phone } from "lucide-react";
+import { Wifi, Car, Users, Bed, Coffee, Bath, Refrigerator, ChevronLeft, ChevronRight, ArrowUp, Mail, Phone, ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 
@@ -128,6 +128,7 @@ const rooms = [
     images: [room5_1, room5_2, room5_3, room5_4, room5_5, room5_6, room5_7],
     sleeps: 2,
     beds: "1 Double Bed",
+    enquiryOnly: true,
   },
   {
     name: "Room 6",
@@ -179,9 +180,10 @@ interface RoomCardProps {
   images: string[];
   sleeps: number;
   beds: string;
+  enquiryOnly?: boolean;
 }
 
-function RoomCard({ name, description, images, sleeps, beds }: RoomCardProps) {
+function RoomCard({ name, description, images, sleeps, beds, enquiryOnly }: RoomCardProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const hasMultipleImages = images.length > 1;
 
@@ -283,10 +285,21 @@ function RoomCard({ name, description, images, sleeps, beds }: RoomCardProps) {
         <p className="font-body text-muted-foreground text-sm mb-5 leading-relaxed">
           {description}
         </p>
-        
-        <Button variant="outline" size="default" className="w-full" asChild>
-          <a href="#booking">Check Availability</a>
-        </Button>
+
+        {enquiryOnly ? (
+          <>
+            <p className="bg-secondary/60 rounded-lg p-4 mb-5 font-body font-medium text-base md:text-lg text-foreground leading-relaxed">
+              Please contact our reservations team directly to book the Groom's Room. The Groom's Room is not included in Goedgeleven wedding packages and must be booked separately through Aló Accommodation.
+            </p>
+            <Button variant="outline" size="default" className="w-full" asChild>
+              <Link to="/contact?enquiry=grooms-room">Enquire to book</Link>
+            </Button>
+          </>
+        ) : (
+          <Button variant="outline" size="default" className="w-full" asChild>
+            <a href="#online-booking">Check Availability</a>
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -404,6 +417,51 @@ const Rooms = () => {
     };
   }, []);
 
+  // Hide Room 5 (Groom's Room) inside the ResNova widget so it is booked directly
+  useEffect(() => {
+    const GROOMS_ROOM_PATTERN = /\bRoom 5\b|groom'?s room/i;
+
+    const hideGroomsRoom = (root: ShadowRoot) => {
+      const suites = root.querySelectorAll<HTMLElement>(".suite-info");
+      suites.forEach((el) => {
+        if (GROOMS_ROOM_PATTERN.test(el.innerText || "")) {
+          el.style.display = "none";
+        }
+      });
+    };
+
+    let observer: MutationObserver | null = null;
+    let intervalId: number | null = null;
+
+    const tryAttach = () => {
+      const widget = document.querySelector("rr-resnova") as HTMLElement | null;
+      if (widget?.shadowRoot) {
+        const shadowRoot = widget.shadowRoot;
+        hideGroomsRoom(shadowRoot);
+        observer = new MutationObserver(() => {
+          hideGroomsRoom(shadowRoot);
+        });
+        observer.observe(shadowRoot, { childList: true, subtree: true });
+        return true;
+      }
+      return false;
+    };
+
+    if (!tryAttach()) {
+      intervalId = window.setInterval(() => {
+        if (tryAttach() && intervalId !== null) {
+          clearInterval(intervalId);
+          intervalId = null;
+        }
+      }, 500);
+    }
+
+    return () => {
+      observer?.disconnect();
+      if (intervalId !== null) clearInterval(intervalId);
+    };
+  }, []);
+
   return (
     <main className="min-h-screen">
       <Helmet>
@@ -432,7 +490,7 @@ const Rooms = () => {
             Comfort, tranquility, and a peaceful farm setting.
           </p>
           <Button variant="hero" size="lg" asChild>
-            <a href="#booking">Check Availability</a>
+            <a href="#online-booking">Check Availability</a>
           </Button>
         </div>
       </section>
@@ -506,10 +564,6 @@ const Rooms = () => {
           
           {/* Centered CTA & Booking Widget */}
           <div className="text-center">
-            <Button variant="default" size="lg" className="mb-10" asChild>
-              <Link to="/contact">Check Availability</Link>
-            </Button>
-            
             {/* Same-day / next-day arrival notice */}
             <div className="max-w-4xl mx-auto mb-6 bg-accent/15 border border-accent/30 rounded-xl p-6 text-left">
               <div className="flex items-start gap-4">
@@ -537,10 +591,48 @@ const Rooms = () => {
               </div>
             </div>
 
+            {/* Payment fraud warning */}
+            <div className="max-w-4xl mx-auto mb-6 bg-secondary/60 border border-border rounded-xl p-5 text-left">
+              <div className="flex items-start gap-4">
+                <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center flex-shrink-0">
+                  <ShieldAlert size={18} strokeWidth={1.5} className="text-foreground" />
+                </div>
+                <p className="font-body text-muted-foreground text-sm leading-relaxed pt-1">
+                  <strong className="font-semibold text-foreground">Beware of payment fraud:</strong>{" "}
+                  Aló will never notify a change of banking details by email alone. Please verify any change by calling us on{" "}
+                  <a
+                    href="tel:+27845063119"
+                    className="text-primary hover:text-accent transition-colors font-medium whitespace-nowrap"
+                  >
+                    +27 84 506 3119
+                  </a>{" "}
+                  before paying.
+                </p>
+              </div>
+            </div>
+
             {/* ResNova Booking Widget Placeholder */}
 
-            <div className="max-w-4xl mx-auto bg-background rounded-xl p-8 shadow-card">
-              <h3 className="font-heading text-xl text-foreground mb-4">Online Booking</h3>
+            <div id="online-booking" className="max-w-4xl mx-auto bg-background rounded-xl p-4 md:p-8 shadow-card scroll-mt-28">
+              <h3 className="font-heading text-xl text-foreground mb-2">Online Booking</h3>
+              <p className="font-body text-xs sm:text-sm text-muted-foreground mb-2">
+                By booking you agree to our{" "}
+                <Link to="/terms-and-conditions" className="text-primary underline underline-offset-2 hover:text-accent transition-colors">
+                  Terms &amp; Conditions
+                </Link>{" "}
+                and{" "}
+                <Link to="/house-rules" className="text-primary underline underline-offset-2 hover:text-accent transition-colors">
+                  House Rules
+                </Link>
+                .
+              </p>
+              <p className="font-body text-xs sm:text-sm text-muted-foreground mb-4">
+                Looking for the Groom's Room? It's{" "}
+                <Link to="/contact?enquiry=grooms-room" className="text-primary underline underline-offset-2 hover:text-accent transition-colors">
+                  booked directly with our reservations team
+                </Link>
+                .
+              </p>
               <div className="min-h-[300px] flex items-center justify-center">
                 <rr-resnova 
                   widget-id="a05ce6fd-8241-4d18-9979-555e57b0ebcc" 
@@ -580,7 +672,7 @@ const Rooms = () => {
       <div className="bg-primary/10 border-y border-primary/20 py-4 md:hidden">
         <div className="container">
           <a 
-            href="#booking" 
+            href="#online-booking" 
             className="flex items-center justify-center gap-2 text-primary font-body text-sm font-medium"
           >
             <ArrowUp size={16} />

@@ -60,6 +60,7 @@ interface TwoColumnSectionProps {
   label: string;
   title: string;
   description: string;
+  note?: string;
   image: string;
   imageAlt: string;
   ctaText: string;
@@ -72,6 +73,7 @@ function TwoColumnSection({
   label,
   title,
   description,
+  note,
   image,
   imageAlt,
   ctaText,
@@ -106,6 +108,11 @@ function TwoColumnSection({
             <p className="font-body text-muted-foreground text-lg leading-relaxed mb-10">
               {description}
             </p>
+            {note && (
+              <p className="bg-secondary/60 rounded-lg p-4 mb-8 font-body font-medium text-base md:text-lg text-foreground leading-relaxed">
+                {note}
+              </p>
+            )}
             <Button variant="outline" size="lg" asChild>
               <Link to={ctaLink}>{ctaText}</Link>
             </Button>
@@ -202,7 +209,7 @@ const Index = () => {
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-up opacity-0 delay-300">
             <Button variant="hero" size="lg" asChild>
-              <Link to="/rooms">Check Availability</Link>
+              <Link to="/rooms#online-booking">Check Availability</Link>
             </Button>
             <Button variant="hero-outline" size="lg" asChild>
               <Link to="/about">Learn More</Link>
@@ -258,10 +265,11 @@ const Index = () => {
         label="Take a Look At"
         title="Our Groom's Room"
         description="Perfect for wedding parties, our Groom's Room offers a special space for the groom and his party to prepare for the big day. A double sized suite, it features masculine decor, comfortable seating, and all the amenities needed for a memorable experience getting ready."
+        note="Please contact our reservations team directly to book the Groom's Room. The Groom's Room is not included in Goedgeleven wedding packages and must be booked separately through Aló Accommodation."
         image={groomsRoom}
         imageAlt="Groom's Room at Aló Accommodation"
-        ctaText="Find Out More"
-        ctaLink="/rooms"
+        ctaText="Enquire to book"
+        ctaLink="/contact?enquiry=grooms-room"
         bgClass="section-beige-deep"
       />
 
