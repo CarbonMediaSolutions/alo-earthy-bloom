@@ -417,15 +417,60 @@ const Rooms = () => {
     };
   }, []);
 
-  // Hide Room 5 (Groom's Room) inside the ResNova widget so it is booked directly
+  // Turn Room 5 (Groom's Room) inside the ResNova widget into an enquiry card
   useEffect(() => {
     const GROOMS_ROOM_PATTERN = /\bRoom 5\b|groom'?s room/i;
+    const STYLE_ID = "alo-grooms-style";
+    const GROOMS_CSS = `
+.alo-grooms-enquiry div.block.max-h-full > div.flex.items-center.gap-3,
+.alo-grooms-enquiry div.block.max-h-full > div.pt-4,
+.alo-grooms-enquiry div.block.max-h-full > button.secondary-button,
+.alo-grooms-enquiry div.block.max-h-full > div.justify-end { display: none !important; }
+.alo-grooms-box { margin-top: 16px; padding: 14px 16px; border-radius: 8px; background: #e9e6dc; color: #28271B; font-size: 15px; font-weight: 500; line-height: 1.45; text-align: left; }
+.alo-grooms-box a { display: inline-block; margin-top: 12px; padding: 10px 18px; border-radius: 6px; background: #616B5A; color: #fff; text-decoration: none; font-weight: 600; }
+.alo-grooms-box a:hover { background: #28271B; }
+`;
 
-    const hideGroomsRoom = (root: ShadowRoot) => {
+    const transformGroomsRoom = (root: ShadowRoot) => {
+      if (!root.getElementById(STYLE_ID)) {
+        const style = document.createElement("style");
+        style.id = STYLE_ID;
+        style.textContent = GROOMS_CSS;
+        root.appendChild(style);
+      }
+
       const suites = root.querySelectorAll<HTMLElement>(".suite-info");
-      suites.forEach((el) => {
-        if (GROOMS_ROOM_PATTERN.test(el.innerText || "")) {
-          el.style.display = "none";
+      suites.forEach((card) => {
+        const heading = card.querySelector("h3");
+        const labelText = heading ? heading.textContent || "" : card.textContent || "";
+        if (!GROOMS_ROOM_PATTERN.test(labelText)) return;
+
+        card.classList.add("alo-grooms-enquiry");
+        card.style.removeProperty("display");
+
+        card.querySelectorAll<HTMLButtonElement>("button").forEach((btn) => {
+          const text = (btn.textContent || "").trim();
+          if (text === "Add to booking" || text === "Add room") {
+            btn.style.display = "none";
+          }
+        });
+
+        if (!card.querySelector(".alo-grooms-box")) {
+          const box = document.createElement("div");
+          box.className = "alo-grooms-box";
+
+          const copy = document.createElement("div");
+          copy.textContent =
+            "Please contact our reservations team directly to book the Groom's Room. The Groom's Room is not included in Goedgeleven wedding packages and must be booked separately through Aló Accommodation.";
+          box.appendChild(copy);
+
+          const link = document.createElement("a");
+          link.href = "/contact?enquiry=grooms-room";
+          link.textContent = "Enquire to book";
+          box.appendChild(link);
+
+          const container = card.querySelector("div.block.max-h-full") ?? card;
+          container.appendChild(box);
         }
       });
     };
@@ -437,9 +482,9 @@ const Rooms = () => {
       const widget = document.querySelector("rr-resnova") as HTMLElement | null;
       if (widget?.shadowRoot) {
         const shadowRoot = widget.shadowRoot;
-        hideGroomsRoom(shadowRoot);
+        transformGroomsRoom(shadowRoot);
         observer = new MutationObserver(() => {
-          hideGroomsRoom(shadowRoot);
+          transformGroomsRoom(shadowRoot);
         });
         observer.observe(shadowRoot, { childList: true, subtree: true });
         return true;
@@ -626,13 +671,15 @@ const Rooms = () => {
                 </Link>
                 .
               </p>
-              <p className="font-body text-xs sm:text-sm text-muted-foreground mb-4">
-                Looking for the Groom's Room? It's{" "}
-                <Link to="/contact?enquiry=grooms-room" className="text-primary underline underline-offset-2 hover:text-accent transition-colors">
-                  booked directly with our reservations team
-                </Link>
-                .
-              </p>
+              <div className="bg-secondary/60 rounded-lg p-4 font-body font-medium text-base md:text-lg text-foreground text-left mb-4">
+                <p className="font-heading font-bold mb-1">Booking the Groom's Room?</p>
+                <p className="mb-3">
+                  The Groom's Room can't be booked online. Please contact our reservations team directly to book it. It is not included in Goedgeleven wedding packages and must be booked separately through Aló Accommodation.
+                </p>
+                <Button size="sm" asChild>
+                  <Link to="/contact?enquiry=grooms-room">Enquire to book</Link>
+                </Button>
+              </div>
               <div className="min-h-[300px] flex items-center justify-center">
                 <rr-resnova 
                   widget-id="a05ce6fd-8241-4d18-9979-555e57b0ebcc" 
