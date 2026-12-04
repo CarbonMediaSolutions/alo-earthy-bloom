@@ -241,21 +241,6 @@
     @apply max-w-6xl mx-auto;
   }
 
-  /* Peach Payments Widget Centering */
-  #js-peach-container {
-    position: fixed !important;
-    top: 50% !important;
-    left: 50% !important;
-    width: auto !important;
-    max-width: 90vw !important;
-    transform: translate(-50%, -50%) !important;
-    z-index: 9999 !important;
-  }
-
-  #js-peach-container .wpwl-container {
-    position: static !important;
-  }
-
 }
 
 /* ResNova Payment Modal Customizations - Outside @layer for higher specificity */
@@ -295,6 +280,42 @@ button.button.primary-button span::after {
     display: block;
     overflow: visible !important;
   }
+}
+
+/* Peach Payments card form: full-screen, scrollable overlay so the card form and OTP are always reachable */
+#js-peach-container {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  z-index: 9999 !important;
+  background: rgba(33, 33, 33, 0.55) !important;
+  padding: 24px 12px !important;
+  box-sizing: border-box !important;
+}
+#js-peach-container .wpwl-container {
+  position: static !important;
+  width: 100% !important;
+  max-width: 480px !important;
+  margin: 8vh auto 24px !important;
+  background: #ffffff !important;
+  border-radius: 8px !important;
+  padding: 16px !important;
+  box-sizing: border-box !important;
+}
+#js-peach-container iframe {
+  max-width: 100% !important;
+}
+@media (max-width: 767px) {
+  #js-peach-container .wpwl-container { margin-top: 16px !important; }
 }
 
 @layer utilities {

@@ -421,6 +421,16 @@ const Rooms = () => {
   useEffect(() => {
     const GROOMS_ROOM_PATTERN = /\bRoom 5\b|groom'?s room/i;
     const STYLE_ID = "alo-grooms-style";
+    const MODAL_FIX_ID = "alo-modal-fix";
+    const MODAL_FIX_CSS = `
+div.absolute.inset-0.overflow-auto.z-200 {
+  position: fixed !important;
+  top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overscroll-behavior: contain;
+}
+`;
     const GROOMS_CSS = `
 .alo-grooms-enquiry div.block.max-h-full > div.flex.items-center.gap-3,
 .alo-grooms-enquiry div.block.max-h-full > div.pt-4,
@@ -437,6 +447,13 @@ const Rooms = () => {
         style.id = STYLE_ID;
         style.textContent = GROOMS_CSS;
         root.appendChild(style);
+      }
+
+      if (!root.getElementById(MODAL_FIX_ID)) {
+        const modalStyle = document.createElement("style");
+        modalStyle.id = MODAL_FIX_ID;
+        modalStyle.textContent = MODAL_FIX_CSS;
+        root.appendChild(modalStyle);
       }
 
       const suites = root.querySelectorAll<HTMLElement>(".suite-info");
